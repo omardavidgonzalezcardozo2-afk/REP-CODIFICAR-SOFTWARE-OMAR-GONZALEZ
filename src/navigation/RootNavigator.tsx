@@ -1,5 +1,5 @@
 // src/navigation/RootNavigator.tsx
-// Tab Navigator (Catálogo / Mi pedido / Ajustes) + Stack anidado en Home.
+// Tab Navigator (Catálogo / Mi pedido / Ajustes / Perfil) + Stack anidado en Home.
 // El Stack tiene cuatro pantallas: lista, detalle, creación y edición.
 
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -11,6 +11,7 @@ import { CreateScreen } from '../screens/CreateScreen';
 import { DetailScreen } from '../screens/DetailScreen';
 import { EditScreen } from '../screens/EditScreen';
 import { HomeScreen } from '../screens/HomeScreen';
+import { ProfileScreen } from '../screens/ProfileScreen';
 import { SavedScreen } from '../screens/SavedScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 import { useCartStore } from '../stores/cartStore';
@@ -83,6 +84,8 @@ export function RootNavigator(): React.JSX.Element {
             iconName = focused ? 'storefront' : 'storefront-outline';
           } else if (route.name === 'Saved') {
             iconName = focused ? 'cart' : 'cart-outline';
+          } else if (route.name === 'Profile') {
+            iconName = focused ? 'person' : 'person-outline';
           } else {
             iconName = focused ? 'settings' : 'settings-outline';
           }
@@ -103,6 +106,11 @@ export function RootNavigator(): React.JSX.Element {
         name="Settings"
         component={SettingsScreen}
         options={{ tabBarLabel: 'Ajustes' }}
+      />
+      <Tab.Screen
+        name="Profile"
+        component={ProfileScreen}
+        options={{ tabBarLabel: 'Perfil' }}
       />
     </Tab.Navigator>
   );

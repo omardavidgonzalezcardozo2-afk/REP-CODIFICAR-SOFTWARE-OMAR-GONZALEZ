@@ -214,3 +214,125 @@ Por eso el build se hace con `pnpm expo run:android` o `pnpm expo run:ios`.
    después de cerrar y reabrir la app.
 5. En **Seguridad**, guarda un PIN de 4 o más dígitos, verifícalo con otro
    valor (debe decir "PIN incorrecto") y elimínalo. El PIN nunca se muestra.
+
+## Semana 08 — Autenticación
+
+La app de la **distribuidora de comida** ahora exige iniciar sesión antes de
+entrar al catálogo. La autenticación usa **JWT** contra DummyJSON: un access
+token de corta duración, un refresh token y un perfil de usuario. La pestaña
+**Perfil** (nueva) muestra los datos del cliente distribuidor, el resumen de
+"Mi pedido" y el cierre de sesión.
+
+### Flujo de login / logout
+
+1. `AuthGate` espera a que Zustand `persist` termine de rehidratar AsyncStorage
+   y ejecuta `bootstrap()`. Mientras tanto muestra un spinner centrado (sin
+   parpadeo entre Login y las tabs).
+2. Si `isAuthenticated` es `false`, se renderiza `AuthNavigator`
+   (Login / Registro). Si es `true`, se renderiza el `RootNavigator` de siempre.
+3. **Login:** `LoginScreen` valida con React Hook Form + Zod y llama a
+   `login()` del store. `authService.login()` hace `POST /auth/login` con
+   `expiresInMins: ACCESS_TOKEN_TTL_MINUTES` (30 por defecto). Los tokens se
+   guardan en SecureStore, el usuario y `isAuthenticated` quedan en el store y
+   `AuthGate` cambia solo a las tabs (no hay navegación manual).
+4. **Logout:** el botón "Cerrar sesión" de Perfil pide confirmación
+   (`Alert.alert` en nativo, `window.confirm` en web), llama a `logout()` del
+   store, borra los tokens de SecureStore y limpia el estado. `AuthGate` vuelve
+   a mostrar Login.
+5. **Sesión expirada:** si una petición autenticada recibe 401 y el refresh
+   falla, `authApi` borra los tokens y llama al handler registrado por el
+   store (`setUnauthorizedHandler`), que ejecuta el logout.
+
+### Dónde se guarda cada cosa
+
+| Almacenamiento | Qué guarda | Por qué |
+|---|---|---|
+| **SecureStore** (`expo-secure-store`) | `auth_access_token` y `auth_refresh_token` | Son credenciales sensibles: van cifradas en Keychain/Keystore. **Nunca** tocan AsyncStorage ni MMKV, y jamás se muestran en la UI ni en `console.log`. |
+| **AsyncStorage** | `user` e `isAuthenticated` (`@distribuidora/auth_v1`) | Permiten rehidratar la sesión visual al abrir la app. El `partialize` del store excluye expresamente `accessToken`, `refreshToken`, `isLoading`, `isBootstrapping` y `error`. |
+| **MMKV** | Preferencias del catálogo (Semana 07) | Sin cambios: orden, modo compacto y productos por página siguen en MMKV. |
+| **SecureStore** (clave aparte) | `warehouse_pin` (Semana 07) | El PIN de bodega conserva su clave y su flujo; no se mezcla con los tokens. |
+
+El access token también vive **en memoria** (`accessToken` del store) para
+evitar leer SecureStore en cada render. Esa copia nunca se persiste.
+
+**Web:** `expo-secure-store` no tiene implementación para navegador (su archivo
+web está vacío). Para que la demo funcione en web, `tokenService` usa una caché
+**solo en memoria** (`Map`) cuando `Platform.OS === 'web'`: los tokens nunca se
+escriben en `localStorage`, AsyncStorage ni MMKV. La contraparte es que al
+recargar la página la sesión web se cierra y hay que iniciar sesión de nuevo; en
+Android/iOS los tokens siguen en SecureStore y la sesión persiste.
+
+### Refresh automático
+
+`authApi` es una instancia Axios separada (solo para llamadas autenticadas):
+
+- **Request:** lee el access token de SecureStore y agrega
+  `Authorization: Bearer <token>`.
+- **Response 401:** marca la petición con `_retry`, lee el refresh token,
+  llama a `authService.refreshTokens()` con **axios directo** (sin interceptor,
+  para evitar bucles), guarda los tokens nuevos con `saveTokens()` y reintenta
+  la petición **una sola vez**.
+- **Sin refresh token o refresh fallido:** `clearTokens()` y
+  `setUnauthorizedHandler()` (logout del store). `authApi` no importa el store;
+  el store se registra con `setUnauthorizedHandler`, evitando el import circular.
+- **Refrescos simultáneos:** si varias peticiones reciben 401 a la vez,
+  comparten una única promesa de refresh. Las demás esperan el mismo resultado
+  en lugar de lanzar varios refrescos.
+
+Para probarlo, cambia `ACCESS_TOKEN_TTL_MINUTES` a `1` en
+`src/services/authService.ts`, inicia sesión, espera un minuto y navega a
+Perfil: la petición a `/auth/me` recibirá 401, refrescará el token y volverá a
+funcionar sin que el usuario note nada.
+
+### Credenciales de prueba
+
+| Usuario | Contraseña |
+|---|---|
+| `emilys` | `emilyspass` |
+
+La pantalla de Login tiene un botón **"Usar credenciales de prueba"** que las
+rellena; los campos arrancan vacíos y la contraseña nunca se precarga sola.
+Unas credenciales inválidas muestran un mensaje en español (HTTP 400 de
+DummyJSON). El **registro es simulado** porque DummyJSON no tiene endpoint de
+registro: `register()` espera ~800 ms, devuelve los datos del usuario sin
+tokens y la pantalla vuelve a Login con el mensaje
+"Cuenta creada (simulada). DummyJSON no guarda usuarios reales: usa emilys /
+emilyspass en Login." Las cuentas creadas en el formulario **no existen** en
+DummyJSON, por eso no sirven para autenticarse: para entrar usa siempre la
+cuenta de prueba.
+
+### Archivos nuevos
+
+```
+src/
+├── types/
+│   └── auth.ts               # AuthTokens, AuthUser, credenciales, AuthResponse
+├── schemas/
+│   └── authSchema.ts         # loginSchema + registerSchema (Zod)
+├── services/
+│   ├── tokenService.ts       # SecureStore: save/get/clear de tokens
+│   ├── authService.ts        # login, registro simulado, refresh, perfil, errores
+│   └── authApi.ts            # Axios autenticado + refresh automático y deduplicado
+├── stores/
+│   └── authStore.ts          # Zustand + persist parcial (user/isAuthenticated)
+├── navigation/
+│   ├── authTypes.ts          # AuthStackParamList y props de pantalla
+│   ├── AuthNavigator.tsx     # Stack Login / Register
+│   └── AuthGate.tsx          # Decide Login vs tabs tras hidratar y bootstrap
+├── components/
+│   └── AuthField.tsx         # Campo de auth con ojo para la contraseña
+└── screens/
+    ├── LoginScreen.tsx       # RHF + Zod + login del store
+    ├── RegisterScreen.tsx    # RHF + Zod + confirmación de contraseña
+    └── ProfileScreen.tsx     # Perfil, resumen del pedido y cerrar sesión
+```
+
+Modificados de forma aditiva: `App.tsx` (monta `<AuthGate />` dentro del
+`NavigationContainer` existente), `src/navigation/types.ts` (ruta `Profile`),
+`src/navigation/RootNavigator.tsx` (pestaña "Perfil" con ícono
+`person` / `person-outline`) y este README. Catálogo, detalle,
+crear/editar producto, carrito, preferencias MMKV, caché offline, PIN de
+SecureStore y Ajustes de las semanas 06 y 07 quedan intactos. No se agregaron
+dependencias: `axios`, `zustand`, `react-hook-form`, `zod`,
+`@hookform/resolvers` y `expo-secure-store` ya estaban instalados.
+

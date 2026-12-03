@@ -10,7 +10,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { RootNavigator } from './src/navigation/RootNavigator';
+import { AuthGate } from './src/navigation/AuthGate';
 
 // Una sola instancia de QueryClient por app.
 // Se crea fuera del componente para que no se recree en cada render.
@@ -29,7 +29,7 @@ export default function App(): React.JSX.Element {
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider>
         <NavigationContainer>
-          <RootNavigator />
+          <AuthGate />
         </NavigationContainer>
         <StatusBar style="light" />
       </SafeAreaProvider>
