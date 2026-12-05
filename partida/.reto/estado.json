@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "dominio": "Distribuidora de comida",
+  "slug": "distribuidora-de-comida",
+  "entidad": {
+    "tipo": "producto",
+    "Tipo": "Producto",
+    "coleccion": "productos",
+    "Coleccion": "Productos",
+    "texto": "unidad",
+    "numero": "precio",
+    "categoria": "categoria",
+    "opciones": [
+      "granos",
+      "lacteos",
+      "carnes"
+    ]
+  },
+  "variantes": {
+    "1": 0,
+    "2": 0,
+    "3": 2,
+    "4": 2,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 1
+  },
+  "puerto": 4261,
+  "usuario": "capitan",
+  "clave": "rescate-bbdd",
+  "secreto": "8c30f7fc09e14708171f079bc94585ab415b44ff5de04394",
+  "inicio": 1796438444083,
+  "misiones": {
+    "1": 1796438517170,
+    "2": 1796438526237,
+    "3": 1796438546728,
+    "4": 1796438555077,
+    "5": 1796439350630,
+    "6": 1796439670987,
+    "7": 1796439368977,
+    "8": 1796439670988,
+    "9": 1796440045932
+  },
+  "pistas": {},
+  "jefe": {
+    "inicio": 1796439692494,
+    "fin": 1796440045932
+  },
+  "expiraAntesDe": 1796439380500
+}

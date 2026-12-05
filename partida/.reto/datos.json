@@ -1,0 +1,149 @@
+[
+  {
+    "id": 1,
+    "nombre": "Producto Sutil",
+    "unidad": "Unidad D",
+    "precio": 1,
+    "categoria": "granos"
+  },
+  {
+    "id": 2,
+    "nombre": "Producto Libre",
+    "unidad": "Unidad C",
+    "precio": 75,
+    "categoria": "lacteos"
+  },
+  {
+    "id": 3,
+    "nombre": "Producto Firme",
+    "unidad": "Unidad C",
+    "precio": 26,
+    "categoria": "carnes"
+  },
+  {
+    "id": 4,
+    "nombre": "Producto Genial",
+    "unidad": "Unidad F",
+    "precio": 8,
+    "categoria": "granos"
+  },
+  {
+    "id": 5,
+    "nombre": "Producto Ágil",
+    "unidad": "Unidad A",
+    "precio": 39,
+    "categoria": "lacteos"
+  },
+  {
+    "id": 6,
+    "nombre": "Producto Audaz",
+    "unidad": "Unidad C",
+    "precio": 11,
+    "categoria": "carnes"
+  },
+  {
+    "id": 7,
+    "nombre": "Producto Tenaz",
+    "unidad": "Unidad E",
+    "precio": 80,
+    "categoria": "granos"
+  },
+  {
+    "id": 8,
+    "nombre": "Producto Leal",
+    "unidad": "Unidad D",
+    "precio": 28,
+    "categoria": "lacteos"
+  },
+  {
+    "id": 9,
+    "nombre": "Producto Alegre",
+    "unidad": "Unidad E",
+    "precio": 51,
+    "categoria": "carnes"
+  },
+  {
+    "id": 10,
+    "nombre": "Producto Valiente",
+    "unidad": "Unidad D",
+    "precio": 37,
+    "categoria": "granos"
+  },
+  {
+    "id": 11,
+    "nombre": "Producto Veloz",
+    "unidad": "Unidad E",
+    "precio": 36,
+    "categoria": "lacteos"
+  },
+  {
+    "id": 12,
+    "nombre": "Producto Noble",
+    "unidad": "Unidad F",
+    "precio": 87,
+    "categoria": "carnes"
+  },
+  {
+    "id": 13,
+    "nombre": "Producto Elegante",
+    "unidad": "Unidad C",
+    "precio": 96,
+    "categoria": "granos"
+  },
+  {
+    "id": 14,
+    "nombre": "Producto Fugaz",
+    "unidad": "Unidad E",
+    "precio": 57,
+    "categoria": "lacteos"
+  },
+  {
+    "id": 15,
+    "nombre": "Producto Turbo",
+    "unidad": "Unidad F",
+    "precio": 16,
+    "categoria": "carnes"
+  },
+  {
+    "id": 16,
+    "nombre": "Producto Estelar",
+    "unidad": "Unidad F",
+    "precio": 32,
+    "categoria": "granos"
+  },
+  {
+    "id": 17,
+    "nombre": "Producto Brillante",
+    "unidad": "Unidad E",
+    "precio": 63,
+    "categoria": "lacteos"
+  },
+  {
+    "id": 18,
+    "nombre": "Producto Feroz",
+    "unidad": "Unidad D",
+    "precio": 66,
+    "categoria": "carnes"
+  },
+  {
+    "id": 19,
+    "nombre": "Producto Feliz",
+    "unidad": "Unidad D",
+    "precio": 42,
+    "categoria": "granos"
+  },
+  {
+    "id": 20,
+    "nombre": "Producto Ágil",
+    "unidad": "Unidad A",
+    "precio": 16,
+    "categoria": "lacteos"
+  },
+  {
+    "id": 21,
+    "nombre": "cocacola",
+    "unidad": "botella",
+    "precio": 2000,
+    "categoria": "granos"
+  }
+]
